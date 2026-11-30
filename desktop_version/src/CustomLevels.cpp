@@ -1068,6 +1068,7 @@ bool customlevelclass::load(std::string _path)
     version = 0;
     level_font_name = "font";
     rtl = false;
+    textboxlimit_fix = false; // Default to false for backwards compat (still true in new levels)
 
     for (pElem = hDoc
         .FirstChildElement()
@@ -1144,11 +1145,6 @@ bool customlevelclass::load(std::string _path)
                 if (SDL_strcmp(pKey_, "textboxlimit_fix") == 0)
                 {
                     textboxlimit_fix = help.Int(pText_);
-                }
-                else
-                {
-                    // If it doesn't exist, default to false.
-                    textboxlimit_fix = false;
                 }
             }
         }
