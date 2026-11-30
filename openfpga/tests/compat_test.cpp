@@ -62,6 +62,8 @@ static void test_string(void)
     CHECK(s == "hiwo");
     s.insert(2, "--");
     CHECK(s == "hi--wo");
+    CHECK(*s.insert(s.begin(), '0') == '0' && s == "0hi--wo"); /* Editor.cpp room input */
+    s.erase(s.begin());
     s.append(s.c_str() + 4, 2); /* overlapping self-append */
     CHECK(s == "hi--wowo");
     s.assign(s.c_str() + 2, 3); /* overlapping self-assign */

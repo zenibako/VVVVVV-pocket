@@ -344,6 +344,7 @@ void Game::init(void)
     skipfakeload = false;
 
     ghostsenabled = false;
+    coords0 = false;
 
     cliplaytest = false;
     playx = 0;
@@ -4890,6 +4891,11 @@ void Game::deserializesettings(tinyxml2::XMLElement* dataNode, struct ScreenSett
             ghostsenabled = help.Int(pText);
         }
 
+        if (SDL_strcmp(pKey, "coords0") == 0)
+        {
+            coords0 = help.Int(pText);
+        }
+
         if (SDL_strcmp(pKey, "skipfakeload") == 0)
         {
             skipfakeload = help.Int(pText);
@@ -5192,6 +5198,8 @@ void Game::serializesettings(tinyxml2::XMLElement* dataNode, const struct Screen
     xml::update_tag(dataNode, "usingmmmmmm", music.usingmmmmmm);
 
     xml::update_tag(dataNode, "ghostsenabled", (int) ghostsenabled);
+
+    xml::update_tag(dataNode, "coords0", (int) coords0);
 
     xml::update_tag(dataNode, "skipfakeload", (int) skipfakeload);
 
@@ -6065,6 +6073,38 @@ void Game::customloadquick(const std::string& savfile)
                 map.setregion(thisid, thisrx, thisry, thisrx2, thisry2);
             }
         }
+        else if (SDL_strcmp(pKey, "savedwarpdirs") == 0)
+        {
+            char buffer[16]; 
+            size_t start = 0; 
+            size_t i = 0; 
+                
+            while (next_split_s(buffer, sizeof(buffer), &start, pText, ',')) 
+            {
+                // Use array size from map.explored, since savedwarpdirs doesn't have a fixed size
+                if (i >= SDL_arraysize(map.explored)) 
+                {
+                    break;
+                }
+                
+                // If empty, ignore line
+                if (buffer[0] == '\0')
+                {
+                    ++i;
+                    continue;
+                }
+
+                int warpdir = help.Int(buffer);
+                map.savedwarpdirs[i] = warpdir;
+
+                int temprx = i % 20;
+                int tempry = i / 20;
+
+                cl.setroomwarpdir(temprx, tempry, warpdir);
+
+                ++i; 
+            } 
+        }
     }
 }
 
@@ -6426,6 +6466,21 @@ bool Game::customsavequick(const std::string& savfile)
         customcollect += help.String((int) obj.customcollect[i]) + ",";
     }
     xml::update_tag(msgs, "customcollect", customcollect.c_str());
+
+    std::string savedwarpdirs;
+    // savedwarpdirs won't contain values for each room. Reuse room count from map.explored instead
+    for (size_t i = 0; i < SDL_arraysize(map.explored); i++)
+    {
+        if (map.savedwarpdirs.count(i) == 0)
+        {
+            savedwarpdirs += ",";
+        }
+        else
+        {
+            savedwarpdirs += help.String(map.savedwarpdirs[i]) + ",";
+        }
+    }
+    xml::update_tag(msgs, "savedwarpdirs", savedwarpdirs.c_str());
 
     //Position
 

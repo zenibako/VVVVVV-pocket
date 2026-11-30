@@ -166,6 +166,12 @@ public:
     string &insert(size_type pos, const char *s) { return insert(pos, s, strlen(s)); }
     string &insert(size_type pos, const string &s) { return insert(pos, s.buf, s.len); }
     string &insert(size_type pos, size_type n, char c) { return replace(pos, 0, string(n, c)); }
+    iterator insert(iterator p, char c)
+    {
+        const size_type pos = (size_type) (p - buf);
+        replace(pos, 0, &c, 1);
+        return buf + pos;
+    }
 
     string &erase(size_type pos = 0, size_type n = npos)
     {
