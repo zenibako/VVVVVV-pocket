@@ -17,7 +17,7 @@ DIABLO_URL="https://github.com/openfpgaOS/Diablo.git"
 DIABLO_COMMIT="8cb3198d50618696e07f5b49ad086a369dc57706"
 DIABLO_PATHS=(src/sdk tools)
 FORK_URL="https://github.com/zenibako/openfpgaCore.git"
-FORK_COMMIT="19d9d50ceec15771b16386456c4a3a22c355f0a5"
+FORK_COMMIT="8de3c30df5b4aea13cab50deccf15a96b4bd6db1"
 FORK_PATHS=(src/firmware/api)
 # SDL3 headers only (zlib license): the port implements the subset of the
 # API the game calls on top of openfpgaOS.  Same version as the Android CI.
@@ -25,16 +25,17 @@ SDL_URL="https://github.com/libsdl-org/SDL.git"
 SDL_COMMIT="829a65d769d935c4852f8159e964312c0957260a" # release-3.4.18
 SDL_PATHS=(include LICENSE.txt)
 # The Pocket runtime published from the fork commit, as pico8pocket uses.
-# 19d9d50 runs os20 at 100 MHz (was 90) with faster division and SDRAM
-# open-row tracking, and keeps 902a8ad's save-slot fsync.
+# 8de3c30 (openfpgaCore #21, upstream sync through b11a82c) runs os20 at
+# 100 MHz, fixes the LCD two-pixel left-edge offset, and keeps the
+# save-slot fsync and native save states.
 # The loader, OS and bitstream must come from the same build: the bitstream
 # holds the OS's .fasttext and the bootloader as well as the FPGA logic.
 RUNTIME_DIR="$DEPS_DIR/pocket-runtime"
-RUNTIME_URL="https://github.com/zenibako/openfpgaCore/releases/download/pocket-runtime-19d9d50"
+RUNTIME_URL="https://github.com/zenibako/openfpgaCore/releases/download/pocket-runtime-8de3c30"
 RUNTIME_FILES=(os20.rbf_r os.bin loader.bin)
 RUNTIME_SHA256=(
-    "94d3f547d741a6929835e86dc73aa2ff46e069cddfaadb103206df49de5282c4"
-    "da2cd963a38ee52460688c975433f55a0a5f84759db5237a583fda6c955c96f3"
+    "0a9b9f86dcc0b084a99d17bf1b8e501fde737ad971472bb7c539ca5c1e3ba061"
+    "016bcd22002327b1d864c7df0d1313f6a9e34cc874696729fa1f65f33fd97fb6"
     "fc1f8d37eb0fb322006b4428f0b59d2801c9b74978bd3f24103f5f9bbfca3c99"
 )
 
