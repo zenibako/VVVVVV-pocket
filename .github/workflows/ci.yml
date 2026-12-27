@@ -4,6 +4,8 @@ name: CI
 # Android has a different workflow and different rules.
 on:
   push:
+    branches: [master] # pull requests run it from pr-checks.yml
+    tags: ["**"]
     paths:
       - "desktop_version/CMakeLists.txt"
       - "openfpga/src/pocket_bench_profile.h"

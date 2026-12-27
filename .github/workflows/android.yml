@@ -5,6 +5,8 @@ name: CI (Android)
 # If adding new ifdefs, make sure to update these lists.
 on:
   push:
+    branches: [master] # pull requests run it from pr-checks.yml
+    tags: ["**"]
     paths:
       - "desktop_version/CMakeLists.txt"
       - "openfpga/src/pocket_bench_profile.h"
