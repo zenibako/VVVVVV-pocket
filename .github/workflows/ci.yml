@@ -12,15 +12,7 @@ on:
       - "desktop_version/src/**.h"
       - "third_party/**"
       - ".github/workflows/ci.yml"
-  pull_request:
-    paths:
-      - "desktop_version/CMakeLists.txt"
-      - "openfpga/src/pocket_bench_profile.h"
-      - "desktop_version/src/**.cpp"
-      - "desktop_version/src/**.c"
-      - "desktop_version/src/**.h"
-      - "third_party/**"
-      - ".github/workflows/ci.yml"
+  workflow_call: # from pr-checks.yml
 
 permissions:
   contents: read

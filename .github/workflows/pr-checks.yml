@@ -1,0 +1,100 @@
+name: PR checks
+
+# A path-filtered workflow doesn't report on PRs it skips, so it can't be a
+# required check. This one always runs, calls the ones whose files changed and
+# ends in "CI result". When a build starts to depend on new files, add them here
+# and to that workflow's push paths.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      desktop: ${{ steps.diff.outputs.desktop }}
+      android: ${{ steps.diff.outputs.android }}
+      tools: ${{ steps.diff.outputs.tools }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # the merge commit and its first parent, the base
+      - id: diff
+        run: |
+          changed() {
+            name=$1; shift
+            files=$(git diff --name-only HEAD^1 HEAD -- "$@" .github/workflows/pr-checks.yml)
+            if [ -n "$files" ]; then value=true; else value=false; fi
+            echo "$name=$value" | tee -a "$GITHUB_OUTPUT"
+          }
+          changed desktop \
+            ':(glob)desktop_version/CMakeLists.txt' \
+            ':(glob)openfpga/src/pocket_bench_profile.h' \
+            ':(glob)desktop_version/src/**/*.cpp' \
+            ':(glob)desktop_version/src/**/*.c' \
+            ':(glob)desktop_version/src/**/*.h' \
+            ':(glob)third_party/**' \
+            ':(glob).github/workflows/ci.yml'
+          changed android \
+            ':(glob)desktop_version/CMakeLists.txt' \
+            ':(glob)openfpga/src/pocket_bench_profile.h' \
+            ':(glob)desktop_version/src/ButtonGlyphs.cpp' \
+            ':(glob)desktop_version/src/FileSystemUtils.cpp' \
+            ':(glob)desktop_version/src/Screen.cpp' \
+            ':(glob)desktop_version/src/Vlogging.c' \
+            ':(glob)desktop_version/VVVVVV-android/gradlew' \
+            ':(glob)desktop_version/VVVVVV-android/gradlew.bat' \
+            ':(glob)desktop_version/VVVVVV-android/**/CMakeLists.txt' \
+            ':(glob)desktop_version/VVVVVV-android/**/*.java' \
+            ':(glob)desktop_version/VVVVVV-android/**/*.xml' \
+            ':(glob)desktop_version/VVVVVV-android/**/*.pro' \
+            ':(glob)desktop_version/VVVVVV-android/**/*.mk' \
+            ':(glob)desktop_version/VVVVVV-android/**/*.gradle' \
+            ':(glob)desktop_version/VVVVVV-android/**/*.jar' \
+            ':(glob)desktop_version/VVVVVV-android/**/*.properties' \
+            ':(glob).github/workflows/android.yml'
+          changed tools \
+            ':(glob)openfpga/tools/**' \
+            ':(glob)openfpga/release/**' \
+            ':(glob)openfpga/Makefile' \
+            ':(glob)openfpga/scripts/package.sh' \
+            ':(glob)openfpga/sdl3/savefs.c' \
+            ':(glob)openfpga/tests/makeandplay*' \
+            ':(glob).github/workflows/openfpga-tools.yml' \
+            ':(glob).github/workflows/openfpga-release.yml'
+
+  desktop:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
+    permissions:
+      contents: read
+      statuses: write
+    uses: ./.github/workflows/ci.yml
+  android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    uses: ./.github/workflows/android.yml
+  tools:
+    needs: changes
+    if: needs.changes.outputs.tools == 'true'
+    uses: ./.github/workflows/openfpga-tools.yml
+
+  # The one check the ruleset requires.
+  result:
+    name: CI result
+    if: ${{ always() }}
+    needs: [changes, desktop, android, tools]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every job to succeed or be skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<<"$NEEDS"
