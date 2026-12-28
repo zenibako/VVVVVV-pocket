@@ -38,7 +38,8 @@ jobs:
             ':(glob)desktop_version/src/**/*.c' \
             ':(glob)desktop_version/src/**/*.h' \
             ':(glob)third_party/**' \
-            ':(glob).github/workflows/ci.yml'
+            ':(glob).github/workflows/ci.yml' \
+            ':(glob).github/workflows/ci-macos.yml'
           changed android \
             ':(glob)desktop_version/CMakeLists.txt' \
             ':(glob)openfpga/src/pocket_bench_profile.h' \
@@ -74,6 +75,11 @@ jobs:
       contents: read
       statuses: write
     uses: ./.github/workflows/ci.yml
+  # Reports, but is not in "CI result": see ci-macos.yml.
+  macos:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
+    uses: ./.github/workflows/ci-macos.yml
   android:
     needs: changes
     if: needs.changes.outputs.android == 'true'
