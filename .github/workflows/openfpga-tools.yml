@@ -2,8 +2,8 @@ name: openfpga preparation tools
 
 on:
   push:
-    paths: ['openfpga/tools/**', 'openfpga/release/**', 'openfpga/Makefile', 'openfpga/scripts/package.sh', 'openfpga/sdl3/savefs.c', 'openfpga/tests/makeandplay*', '.github/workflows/openfpga-tools.yml', '.github/workflows/openfpga-release.yml']
-  pull_request:
+    branches: [master] # pull requests run it from pr-checks.yml
+    tags: ["**"]
     paths: ['openfpga/tools/**', 'openfpga/release/**', 'openfpga/Makefile', 'openfpga/scripts/package.sh', 'openfpga/sdl3/savefs.c', 'openfpga/tests/makeandplay*', '.github/workflows/openfpga-tools.yml', '.github/workflows/openfpga-release.yml']
   workflow_call:
 
